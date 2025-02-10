@@ -45,7 +45,7 @@ if 'authentication_status' not in st.session_state:
 if 'user_info' not in st.session_state:
     st.session_state.user_info = None
 
-st.set_page_config(page_title="Wellness App", page_icon="🏥", layout="wide")
+st.set_page_config(page_title="Wellness Core AI", page_icon="https://i.postimg.cc/Wbp8CD38/icon.jpg", layout="wide")
 
 # Add custom CSS to move the logo above the navigation
 st.markdown("""
@@ -218,7 +218,11 @@ def logout():
     st.rerun()
 
 def main():
-    st.title("Wellness App")
+    # st.title("Wellness App")
+    st.image("https://i.postimg.cc/VkMyDfMN/WELLNESS-LOGO.png",
+        width=300,
+        use_container_width-False
+    )
     # st.sidebar.image("WELLNESS-LOGO.png", width=150)
 
     # Add logout button to sidebar if user is logged in
