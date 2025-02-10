@@ -236,8 +236,12 @@ def main():
             st.header("Login")
             st.text_input("Email", key="email")
             st.text_input("Password", type="password", key="password")
-            if st.button("Login"):
-                login()
+
+            def handle_login():
+                with st.spinner("Logging in..."):
+                    if login():
+                        st.rerun()
+            st.button("Login", key="login_button", on_click=handle_login)
             
             # Password reset option
             if st.button("Forgot Password?"):
