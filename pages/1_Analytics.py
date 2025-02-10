@@ -145,7 +145,8 @@ def get_batch_improvement_recommendations(abnormal_tests):
             Normal Range: {test['range']}
             Status: {test['status']}""")
 
-        user_prompt = f"""Analyze and provide recommendations for the following test results: {'\n---\n'.join(tests_info)} Provide specific, actionable recommendations for each test following the exact format specified."""
+        test_info_comp = '\n---\n'.join(tests_info)
+        user_prompt = f"""Analyze and provide recommendations for the following test results: {test_info_comp} Provide specific, actionable recommendations for each test following the exact format specified."""
 
         try:
             # Get response from GPT
