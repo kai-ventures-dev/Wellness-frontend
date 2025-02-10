@@ -323,7 +323,7 @@ def main():
                     try:
                         progress_placeholder.info("Uploading and analyzing files...")
                         response = requests.post(
-                            "http://localhost:8080/api/upload",
+                            "https://wellness-backend-390247680499.us-central1.run.app/api/upload",
                             headers={
                                 'Authorization': f'Bearer {id_token}',
                                 'X-User-ID': user_id
