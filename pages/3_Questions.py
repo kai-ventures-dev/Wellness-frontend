@@ -7,7 +7,7 @@ from datetime import datetime
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-st.set_page_config(page_title="Generated Questions", page_icon="❓", layout="wide")
+st.set_page_config(page_title="Generated Questions", page_icon="https://i.postimg.cc/Wbp8CD38/icon.jpg", layout="wide")
 # Add custom CSS to move the logo above the navigation
 st.markdown("""
     <style>
