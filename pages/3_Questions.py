@@ -52,7 +52,7 @@ def display_questions():
 
         # Make API request
         response = requests.get(
-            f"http://localhost:8080/api/questions/generate-questions/{st.session_state.user_id}",
+            f"https://wellness-backend-390247680499.us-central1.run.app/api/questions/generate-questions/{st.session_state.user_id}",
             headers={"Authorization": f"Bearer {st.session_state.id_token}"}
         )
 
