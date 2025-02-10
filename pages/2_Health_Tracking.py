@@ -18,7 +18,7 @@ if not firebase_admin._apps:
     })
 db = firestore.client()
 
-st.set_page_config(page_title="Health Tracking", page_icon=None, layout="wide")
+st.set_page_config(page_title="Health Tracking", page_icon="https://i.postimg.cc/Wbp8CD38/icon.jpg", layout="wide")
 # Add custom CSS to move the logo above the navigation
 st.markdown("""
     <style>
