@@ -221,7 +221,7 @@ def main():
     # st.title("Wellness App")
     st.image("https://i.postimg.cc/VkMyDfMN/WELLNESS-LOGO.png",
         width=300,
-        use_container_width-False
+        use_container_width=False
     )
     # st.sidebar.image("WELLNESS-LOGO.png", width=150)
 
