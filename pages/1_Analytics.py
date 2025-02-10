@@ -12,7 +12,7 @@ from openai import OpenAI
 import json
 
 # API Configuration
-API_URL = "http://localhost:8080"  # Flask backend URL
+API_URL = "https://wellness-backend-390247680499.us-central1.run.app"
 
 # Initialize OpenAI client
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
