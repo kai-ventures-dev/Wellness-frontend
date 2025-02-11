@@ -108,78 +108,53 @@ def get_user_info(user_id: str) -> dict:
 
 def signup():
     """Handle signup process"""
-    # Validate first name
-    is_valid_first_name, first_name_msg = validate_name(st.session_state.first_name)
-    if not is_valid_first_name:
-        st.error(f"First Name: {first_name_msg}")
-        return
-
-    # Validate last name
-    is_valid_last_name, last_name_msg = validate_name(st.session_state.last_name)
-    if not is_valid_last_name:
-        st.error(f"Last Name: {last_name_msg}")
-        return
-
-    # Check if passwords match
-    if st.session_state.new_password != st.session_state.confirm_password:
-        st.error("Passwords do not match!")
-        return
-
-    # Validate password strength
-    is_valid, message = validate_password(st.session_state.new_password)
-    if not is_valid:
-        st.error(message)
-        return
-
-    try:
-        # Create user in Firebase Auth
-        user = auth_instance.create_user_with_email_and_password(
-            st.session_state.new_email,
-            st.session_state.new_password
-        )
-        
-        # Store additional user information in Firestore
-        user_data = {
-            'firstName': st.session_state.first_name,
-            'lastName': st.session_state.last_name,
-            'email': st.session_state.new_email,
-            'createdAt': datetime.now(),
-            'lastLogin': datetime.now()
-        }
-        
-        try:
-            user_ref = db.collection('users').document(user['localId'])
-            user_ref.set(user_data)
-            
-            # After successful signup, automatically log in the user
-            login_user = auth_instance.sign_in_with_email_and_password(
-                st.session_state.new_email,
-                st.session_state.new_password
-            )
-            
-            # Store user info in session state
-            st.session_state.user = login_user
-            st.session_state.user_id = login_user['localId']
-            st.session_state.id_token = login_user['idToken']
-            st.session_state.user_info = user_data
-            st.session_state.authentication_status = True
-            
-            st.success("Account created successfully! You are now logged in.")
-            st.rerun()
-            
-        except Exception as db_error:
-            st.error(f"Failed to store user data: {str(db_error)}")
+    with st.spinner("Signing up..."):
+        # Validate first name
+        is_valid_first_name, first_name_msg = validate_name(st.session_state.first_name)
+        if not is_valid_first_name:
+            st.error(f"First Name: {first_name_msg}")
             return
-        
-    except Exception as e:
-        error_message = str(e)
-        if "EMAIL_EXISTS" in error_message:
-            st.error("An account with this email already exists.")
-        elif "INVALID_EMAIL" in error_message:
-            st.error("Please enter a valid email address.")
-        else:
-            st.error(f"Signup failed: {error_message}")
-            st.info("Please make sure you have a stable internet connection and try again.")
+    
+        # Validate last name
+        is_valid_last_name, last_name_msg = validate_name(st.session_state.last_name)
+        if not is_valid_last_name:
+            st.error(f"Last Name: {last_name_msg}")
+            return
+    
+        # Check if passwords match
+        if st.session_state.new_password != st.session_state.confirm_password:
+            st.error("Passwords do not match!")
+            return
+    
+        # Validate password strength
+        is_valid, message = validate_password(st.session_state.new_password)
+        if not is_valid:
+            st.error(message)
+            return
+    
+        try:
+           response = request.post(
+               "https://wellness-backend-390247680499.us-central1.run.app/api/auth/signup/initiate",
+               json={
+                   "email": st.session_state.new_email,
+                   "password": st.session_state.new_password,
+                   "firstName": st.session_state.first_name,
+                   "lastName": st.session_state.last_name
+               }
+           )
+
+            if response.status_code = 201:
+                st.success("Account created successfully!")
+                st.session_state.show_login = True
+                st.rerun()
+            else:
+                error_data = response.json()
+                st.error(f"Signup failed: {error_data.get('message', 'Unknow error')}")
+            
+            
+        except Exception as e:
+                st.error(f"An error occured: {str(e}")
+                st.info("Please make sure you have a stable internet connection and try again.")
 
 def login():
     try:
