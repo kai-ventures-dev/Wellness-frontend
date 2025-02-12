@@ -3,14 +3,14 @@ import pyrebase
 import requests
 from datetime import datetime
 import firebase_admin
-from firebase_admin import credentials, firestore, auth
+from firebase_admin import firestore
 import logging
-import pandas as pd
 import os
 
 # Initialize logger
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 # Initialize Firebase Admin SDK with Application Default Credentials
 if not firebase_admin._apps:
     firebase_admin.initialize_app(options={
@@ -36,7 +36,6 @@ firebaseConfig = {
 firebase = pyrebase.initialize_app(firebaseConfig)
 auth_instance = firebase.auth()
 
-
 # Initialize session state
 if 'user' not in st.session_state:
     st.session_state.user = None
@@ -44,10 +43,19 @@ if 'authentication_status' not in st.session_state:
     st.session_state.authentication_status = None
 if 'user_info' not in st.session_state:
     st.session_state.user_info = None
+if 'verification_sent' not in st.session_state:
+    st.session_state.verification_sent = False
+if 'verification_email' not in st.session_state:
+    st.session_state.verification_email = None
+if 'show_verification_status' not in st.session_state:
+    st.session_state.show_verification_status = False
+if 'temp_password' not in st.session_state:
+    st.session_state.temp_password = None
 
+# Page configuration
 st.set_page_config(page_title="Wellness Core AI", page_icon="https://i.postimg.cc/Wbp8CD38/icon.jpg", layout="wide")
 
-# Add custom CSS to move the logo above the navigation
+# Custom CSS
 st.markdown("""
     <style>
         [data-testid="stSidebarNav"] {
@@ -69,8 +77,6 @@ st.markdown("""
         }
     </style>
     """, unsafe_allow_html=True)
-
-
 
 def validate_password(password):
     """Validate password strength"""
@@ -94,166 +100,208 @@ def validate_name(name):
         return False, "Name should only contain letters"
     return True, "Valid name"
 
-def get_user_info(user_id: str) -> dict:
-    """Retrieve user information from Firestore"""
-    try:
-        doc_ref = db.collection('users').document(user_id)
-        doc = doc_ref.get()
-        if doc.exists:
-            return doc.to_dict()
-        return None
-    except Exception as e:
-        st.error(f"Error retrieving user info: {str(e)}")
-        return None
-
 def signup():
     """Handle signup process"""
-    with st.spinner("Signing up..."):
-        # Validate first name
+    with st.spinner("Signing up..."):  # Add loading spinner
+        # Existing validation code remains the same
         is_valid_first_name, first_name_msg = validate_name(st.session_state.first_name)
         if not is_valid_first_name:
             st.error(f"First Name: {first_name_msg}")
             return
-    
-        # Validate last name
+
         is_valid_last_name, last_name_msg = validate_name(st.session_state.last_name)
         if not is_valid_last_name:
             st.error(f"Last Name: {last_name_msg}")
             return
-    
-        # Check if passwords match
+
         if st.session_state.new_password != st.session_state.confirm_password:
             st.error("Passwords do not match!")
             return
-    
-        # Validate password strength
+
         is_valid, message = validate_password(st.session_state.new_password)
         if not is_valid:
             st.error(message)
             return
-    
-        try:
-           response = request.post(
-               "https://wellness-backend-390247680499.us-central1.run.app/api/auth/signup/initiate",
-               json={
-                   "email": st.session_state.new_email,
-                   "password": st.session_state.new_password,
-                   "firstName": st.session_state.first_name,
-                   "lastName": st.session_state.last_name
-               }
-           )
 
-            if response.status_code = 201:
+        try:
+            response = requests.post(
+                "https://wellness-backend-390247680499.us-central1.run.app/api/auth/signup/initiate",
+                json={
+                    "email": st.session_state.new_email,
+                    "password": st.session_state.new_password,
+                    "firstName": st.session_state.first_name,
+                    "lastName": st.session_state.last_name
+                }
+            )
+
+            if response.status_code == 201:
                 st.success("Account created successfully!")
+                # Switch to login tab
                 st.session_state.show_login = True
                 st.rerun()
             else:
                 error_data = response.json()
-                st.error(f"Signup failed: {error_data.get('message', 'Unknow error')}")
-            
-            
+                st.error(f"Signup failed: {error_data.get('message', 'Unknown error')}")
+
         except Exception as e:
-                st.error(f"An error occured: {str(e}")
-                st.info("Please make sure you have a stable internet connection and try again.")
+            st.error(f"An error occurred: {str(e)}")
+            st.info("Please make sure you have a stable internet connection and try again.")
 
 def login():
+    """Handle login process with verification check"""
     try:
-        # Sign in with email and password
-        user = auth_instance.sign_in_with_email_and_password(
-            st.session_state.email,
-            st.session_state.password
+        response = requests.post(
+            "https://wellness-backend-390247680499.us-central1.run.app/api/auth/login",
+            json={
+                "email": st.session_state.email,
+                "password": st.session_state.password
+            }
         )
-        
-        # Get the ID token
-        id_token = user['idToken']
-        
-        # Get user info from Firestore
-        user_info = get_user_info(user['localId'])
-        if not user_info:
-            st.error("Failed to retrieve user information.")
+
+        if response.status_code == 200:
+            data = response.json()
+            
+            # Store user info in session state
+            st.session_state.user = data['user']
+            st.session_state.user_id = data['user']['uid']
+            st.session_state.id_token = data['user']['idToken']
+            st.session_state.user_info = {
+                'firstName': data['user']['firstName'],
+                'lastName': data['user']['lastName'],
+                'email': data['user']['email']
+            }
+            st.session_state.authentication_status = True
+            
+            return True
+        else:
+            error_data = response.json()
+            st.error(error_data.get('message', 'Login failed. Please check your credentials.'))
             return False
-        
-        # Store user info in session state
-        st.session_state.user = user
-        st.session_state.user_id = user['localId']
-        st.session_state.id_token = id_token
-        st.session_state.user_info = user_info
-        st.session_state.authentication_status = True
-        
-        return True
+
     except Exception as e:
         st.error('Login Failed. Please check your credentials.')
         logger.error(f"Login error: {str(e)}")
         return False
 
+def resend_verification():
+    """Handle resending verification email"""
+    try:
+        response = requests.post(
+            "https://wellness-backend-390247680499.us-central1.run.app/api/auth/signup/resend-verification",
+            json={
+                "email": st.session_state.verification_email,
+                "password": st.session_state.temp_password  # Use the stored temporary password
+            }
+        )
+        
+        if response.status_code == 200:
+            st.success("Verification email resent!")
+            st.info("Please check your email (including spam folder) to verify your account.")
+        else:
+            data = response.json()
+            st.error(data.get('message', 'Failed to resend verification email'))
+            if 'details' in data:
+                st.info(data['details'])
+            
+    except Exception as e:
+        st.error("Failed to resend verification email")
+        st.info("Please try again later")
+        logger.error(f"Resend verification error: {str(e)}")
+
 def logout():
+    """Handle logout"""
     st.session_state.user = None
     st.session_state.authentication_status = None
     st.session_state.user_info = None
     st.rerun()
 
-def main():
-    # st.title("Wellness App")
-    st.image("https://i.postimg.cc/VkMyDfMN/WELLNESS-LOGO.png",
-        width=300,
-        use_container_width=False
-    )
-    # st.sidebar.image("WELLNESS-LOGO.png", width=150)
+def show_verification_status():
+    """Show verification status and options"""
+    st.success("Account created successfully!")
+    st.info(f"""
+    Please check your email ({st.session_state.verification_email}) to verify your account.
+    After verification, you can login to your account.
+    """)
+    
+    col1, col2 = st.columns([1, 2])
+    
+    with col1:
+        if st.button("Resend Verification Email"):
+            resend_verification()
+    
+    with col2:
+        if st.button("Go to Login"):
+            st.session_state.show_verification_status = False
+            st.rerun()
 
-    # Add logout button to sidebar if user is logged in
+def main():
+    st.image("https://i.postimg.cc/VkMyDfMN/WELLNES-LOGO.png", width=300, use_container_width=False)
+
     if st.session_state.authentication_status:
         with st.sidebar:
-            st.sidebar.markdown("---")  # Add a visual separator
+            st.sidebar.markdown("---")
             if st.sidebar.button("Logout"):
                 logout()
 
-    # Authentication UI
     if not st.session_state.authentication_status:
-        tab1, tab2 = st.tabs(["Login", "Sign Up"])
-        
-        with tab1:
-            st.header("Login")
-            st.text_input("Email", key="email")
-            st.text_input("Password", type="password", key="password")
-
-            def handle_login():
-                with st.spinner("Logging in..."):
-                    if login():
-                        st.rerun()
-            st.button("Login", key="login_button", on_click=handle_login)
+        if st.session_state.get('show_verification_status', False):
+            show_verification_status()
+        else:
+            tab1, tab2 = st.tabs(["Login", "Sign Up"])
             
-            # Password reset option
-            if st.button("Forgot Password?"):
-                if st.session_state.get("email"):
-                    try:
-                        auth_instance.send_password_reset_email(st.session_state.email)
-                        st.info("Password reset email sent. Please check your inbox.")
-                    except Exception as e:
-                        st.error(f"Failed to send reset email: {str(e)}")
-                else:
-                    st.warning("Please enter your email address above.")
+            with tab1:
+                st.header("Login")
+                st.text_input("Email", key="email")
+                st.text_input("Password", type="password", key="password")
+                
+                def handle_login():
+                    with st.spinner("Logging in..."):
+                        if login():
+                            st.rerun()
+                
+                st.button("Login", key="login_button", on_click=handle_login)
 
-        with tab2:
-            st.header("Sign Up")
-            st.text_input("First Name", key="first_name")
-            st.text_input("Last Name", key="last_name")
-            st.text_input("Email", key="new_email")
-            password = st.text_input("Password", type="password", key="new_password")
-            
-            # Show password strength indicator as user types
-            if password:
-                is_valid, message = validate_password(password)
-                if is_valid:
-                    st.success(message)
-                else:
-                    st.warning(message)
-            
-            st.text_input("Confirm Password", type="password", key="confirm_password")
-            st.button("Sign Up", on_click=signup)
+                if st.button("Forgot Password?"):
+                    if st.session_state.get("email"):
+                        try:
+                            response = requests.post(
+                                "https://wellness-backend-390247680499.us-central1.run.app/api/auth/reset-password",
+                                json={"email": st.session_state.email}
+                            )
+                            
+                            if response.status_code == 200:
+                                st.success("Password reset email sent!")
+                                st.info("Please check your email to reset your password.")
+                            else:
+                                data = response.json()
+                                st.error(data.get('message', 'Failed to send reset email'))
+                                if 'details' in data:
+                                    st.info(data['details'])
+                        except Exception as e:
+                            st.error("Failed to send reset email. Please try again later.")
+                            logger.error(f"Password reset error: {str(e)}")
+                    else:
+                        st.warning("Please enter your email address above.")
 
-    # Main App UI
+            with tab2:
+                st.header("Sign Up")
+                st.text_input("First Name", key="first_name")
+                st.text_input("Last Name", key="last_name")
+                st.text_input("Email", key="new_email")
+                password = st.text_input("Password", type="password", key="new_password")
+                
+                if password:
+                    is_valid, message = validate_password(password)
+                    if is_valid:
+                        st.success(message)
+                    else:
+                        st.warning(message)
+                
+                st.text_input("Confirm Password", type="password", key="confirm_password")
+                st.button("Sign Up", on_click=signup)
+
     else:
-        # Get user's full name from session state
+        # Main App UI (existing code remains the same)
         user_info = st.session_state.user_info
         full_name = f"{user_info['firstName']} {user_info['lastName']}" if user_info else st.session_state.user['email']
         
@@ -268,18 +316,15 @@ def main():
         )
         
         if uploaded_files and st.button("Process Files"):
-            # Create a loading container
             with st.spinner("Processing your medical files... This may take a few moments."):
-                # Show progress message
                 progress_placeholder = st.empty()
                 progress_placeholder.info("Initializing file processing...")
                 
                 # Get the current user's ID token for authentication
                 try:
-                    # Refresh the ID token to ensure it's valid
-                    user = auth_instance.refresh(st.session_state.user['refreshToken'])
-                    id_token = user['idToken']
-                    user_id = st.session_state.user['localId']
+                    # Use the stored ID token and user ID from session state
+                    id_token = st.session_state.id_token
+                    user_id = st.session_state.user_id
                     
                     # Check for duplicate files
                     progress_placeholder.info("Checking for duplicate files...")
@@ -340,8 +385,7 @@ def main():
                             
                             # Clear the file uploader by rerunning the app
                             uploaded_files = None
-                            st.rerun()
-                            
+                            # st.rerun()
                             # Display results in a more organized way
                             with st.expander("View Processing Results"):
                                 st.write(f"Total Files: {result.get('total_files', 0)}")
@@ -377,24 +421,23 @@ def main():
                     st.rerun()
 
         # Add a section to view previously uploaded documents
+        # Documents section remains the same
         st.subheader("Your Documents")
         try:
-            # Get user's documents from Firestore
-            docs = db.collection('users').document(st.session_state.user['localId']).collection('documents').order_by('uploadDate', direction=firestore.Query.DESCENDING).stream()
-            
-            # Display documents
+            # Get the documents using .stream() to make it iterable
+            docs = db.collection('users').document(st.session_state.user_id).collection('documents').order_by('uploadDate', direction=firestore.Query.DESCENDING).stream()
+
             for doc in docs:
                 doc_data = doc.to_dict()
                 doc_id = doc.id
                 with st.expander(f"📄 {doc_data['filename']} - {doc_data['uploadDate'].strftime('%Y-%m-%d %H:%M:%S')}"):
-                    # Create tabs for different types of information
                     tabs = st.tabs(["Extracted Text", "Document Info"])
                     
-                    with tabs[0]:  # Extracted Text tab
+                    with tabs[0]:
                         st.subheader("📝 Extracted Text")
                         st.text_area("Extracted Text", doc_data.get('extractedText', ''), height=200, key=f"text_{doc_id}")
                     
-                    with tabs[1]:  # Document Info tab
+                    with tabs[1]:
                         st.subheader("ℹ️ Document Information")
                         st.markdown(f"""
                         - **Original Filename**: {doc_data['filename']}
@@ -409,4 +452,4 @@ def main():
             logger.error(f"Error loading documents: {str(e)}")
 
 if __name__ == "__main__":
-    main() 
+    main()
