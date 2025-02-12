@@ -52,58 +52,62 @@ def display_questions():
 
         # Make API request
         with st.spinner("Generating questions..."):
-            response = requests.get(
-                f"https://wellness-backend-390247680499.us-central1.run.app/api/questions/generate-questions/{st.session_state.user_id}",
-                headers={"Authorization": f"Bearer {st.session_state.id_token}"}
-            )
-    
-            if response.status_code == 200:
-                data = response.json()
-                if data.get("status") == "success" and "questions" in data:
-                    # Sort questions by priority
-                    questions = sorted(data["questions"], key=lambda x: get_priority_order(x.get("priority")))
-                    
-                    st.title("📋 Questions to Ask Your Healthcare Provider")
-                    st.markdown("""
-                    Below are personalized questions based on your medical records. They are organized by priority:
-                    - 🔴 High Priority: Important questions that should be addressed first
-                    - 🟡 Medium Priority: Questions that are significant but less urgent
-                    - 🟢 Low Priority: Questions for general information or future planning
-                    """)
-    
-                    for question in questions:
-                        # Set color and emoji based on priority
-                        priority = question.get("priority", "")
-                        if priority == "High":
-                            priority_color = "🔴 High Priority"
-                            box_color = "#ffebee"  # Light red
-                        elif priority == "Medium":
-                            priority_color = "🟡 Medium Priority"
-                            box_color = "#fff3e0"  # Light orange
-                        else:
-                            priority_color = "🟢 Low Priority"
-                            box_color = "#e8f5e9"  # Light green
-    
-                        # Create an expander for each question
-                        with st.expander(f"{priority_color}: {question.get('question', '')}"):
-                            st.markdown(f"""
-                            **Category:** {question.get('category', '')}
-                            
-                            **Context:** {question.get('context', '')}
-                            """)
-                            
-                            # Add a note-taking area for each question
-                            st.text_area(
-                                "Notes for this question:",
-                                key=f"notes_{questions.index(question)}",
-                                height=100,
-                                placeholder="You can take notes here during your healthcare visit..."
-                            )
-    
+            try:
+                response = requests.get(
+                    f"https://wellness-backend-390247680499.us-central1.run.app/api/questions/generate-questions/{st.session_state.user_id}",
+                    headers={"Authorization": f"Bearer {st.session_state.id_token}"}
+                )
+        
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get("status") == "success" and "questions" in data:
+                        st.success("Questions generated successfully!")
+                        # Sort questions by priority
+                        questions = sorted(data["questions"], key=lambda x: get_priority_order(x.get("priority")))
+                        
+                        st.title("📋 Questions to Ask Your Healthcare Provider")
+                        st.markdown("""
+                        Below are personalized questions based on your medical records. They are organized by priority:
+                        - 🔴 High Priority: Important questions that should be addressed first
+                        - 🟡 Medium Priority: Questions that are significant but less urgent
+                        - 🟢 Low Priority: Questions for general information or future planning
+                        """)
+        
+                        for question in questions:
+                            # Set color and emoji based on priority
+                            priority = question.get("priority", "")
+                            if priority == "High":
+                                priority_color = "🔴 High Priority"
+                                box_color = "#ffebee"  # Light red
+                            elif priority == "Medium":
+                                priority_color = "🟡 Medium Priority"
+                                box_color = "#fff3e0"  # Light orange
+                            else:
+                                priority_color = "🟢 Low Priority"
+                                box_color = "#e8f5e9"  # Light green
+        
+                            # Create an expander for each question
+                            with st.expander(f"{priority_color}: {question.get('question', '')}"):
+                                st.markdown(f"""
+                                **Category:** {question.get('category', '')}
+                                
+                                **Context:** {question.get('context', '')}
+                                """)
+                                
+                                # Add a note-taking area for each question
+                                st.text_area(
+                                    "Notes for this question:",
+                                    key=f"notes_{questions.index(question)}",
+                                    height=100,
+                                    placeholder="You can take notes here during your healthcare visit..."
+                                )
+        
+                    else:
+                        st.info("No questions generated. Please upload some medical documents first.")
                 else:
-                    st.info("No questions generated. Please upload some medical documents first.")
-            else:
-                st.error(f"Error fetching questions: {response.text}")
+                    st.error(f"Error fetching questions: {response.text}")
+            except Exception as e:
+                st.error("An error occured while generating questions.")            
 
     except Exception as e:
         logger.error(f"Error displaying questions: {str(e)}")
