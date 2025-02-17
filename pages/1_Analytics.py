@@ -143,8 +143,9 @@ def get_batch_improvement_recommendations(abnormal_tests):
             Normal Range: {test['range']}
             Status: {test['status']}""")
 
+        test_info_comp = '\n---\n'.join(tests_info)
         user_prompt = f"""Analyze and provide recommendations for the following test results:
-        {'\n---\n'.join(tests_info)}
+        {test_info_comp}
         
         Provide specific, actionable recommendations for each test following the exact format specified."""
 
