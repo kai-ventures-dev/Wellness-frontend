@@ -239,6 +239,6 @@ if 'authentication_status' in st.session_state and st.session_state.authenticati
                 """, unsafe_allow_html=True)
 
                 fetch_chat_history.clear()
-                st.rerun()
+                # st.rerun()
             else:
                 st.error("Failed to get response. Please try again.")
