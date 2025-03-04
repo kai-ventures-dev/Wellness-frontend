@@ -416,18 +416,105 @@ if 'authentication_status' in st.session_state and st.session_state.authenticati
                 
                 with trends_tab:
                     st.markdown("### Health Trends")
-                    st.info("Trend analysis will be available once you have multiple test results over time.")
-                    st.markdown("""
-                    To track your health trends:
-                    1. Upload new lab results regularly
-                    2. Follow the recommended actions
-                    3. Monitor changes in your test values
-                    """)
                     
+                    try:
+                        # Create data for bar chart
+                        trend_data = []
+                        for test in test_data:
+                            try:
+                                value_str = str(test.get('value', '0')).split()[0]
+                                if value_str.replace('.', '').replace('-', '').isdigit():
+                                    value = float(value_str)
+                                    range_str = test.get('range', '')
+                                    range_match = re.search(r'(\d+\.?\d*)\s*-\s*(\d+\.?\d*)', range_str)
+                                    
+                                    if range_match:
+                                        min_val = float(range_match.group(1))
+                                        max_val = float(range_match.group(2))
+                                        
+                                        # Determine status and color
+                                        if value < min_val:
+                                            status = "Below Range"
+                                            color = 'red'
+                                        elif value > max_val:
+                                            status = "Above Range"
+                                            color = 'red'
+                                        else:
+                                            status = "Within Range"
+                                            color = 'green'
+                                        
+                                        trend_data.append({
+                                            'name': test.get('name', ''),
+                                            'value': value,
+                                            'min': min_val,
+                                            'max': max_val,
+                                            'units': test.get('units', ''),
+                                            'status': status,
+                                            'color': color
+                                        })
+                            except (ValueError, AttributeError) as e:
+                                continue
+                        
+                        if trend_data:
+                            # Create bar chart using plotly
+                            fig = go.Figure()
+                            
+                            # Add bars for current values
+                            fig.add_trace(go.Bar(
+                                name='Current Value',
+                                x=[t['name'] for t in trend_data],
+                                y=[t['value'] for t in trend_data],
+                                marker_color=[t['color'] for t in trend_data],
+                                text=[f"{t['value']} {t['units']}<br>{t['status']}" for t in trend_data],
+                                hovertemplate="<b>%{x}</b><br>" +
+                                            "Value: %{text}<br>" +
+                                            "Range: %{customdata[0]} - %{customdata[1]}<br>" +
+                                            "<extra></extra>",
+                                customdata=[[t['min'], t['max']] for t in trend_data]
+                            ))
+                            
+                            # Update layout
+                            fig.update_layout(
+                                title="Test Values vs Normal Ranges",
+                                height=400,
+                                showlegend=False,
+                                xaxis=dict(
+                                    title="",
+                                    tickangle=45,
+                                    gridcolor='rgba(128, 128, 128, 0.2)',
+                                ),
+                                yaxis=dict(
+                                    title="Value",
+                                    gridcolor='rgba(128, 128, 128, 0.2)',
+                                    zeroline=True,
+                                    zerolinecolor='rgba(128, 128, 128, 0.2)',
+                                ),
+                                plot_bgcolor='white',
+                                paper_bgcolor='white',
+                                margin=dict(l=50, r=50, t=50, b=100)
+                            )
+                            
+                            # Display the chart
+                            st.plotly_chart(fig, use_container_width=True)
+                            
+                            # Add a brief explanation
+                            st.markdown("""
+                            **Chart Explanation:**
+                            - Green bars indicate values within normal range
+                            - Red bars indicate values outside normal range
+                            - Hover over bars to see exact values and ranges
+                            """)
+                        else:
+                            st.info("No numeric test results available for trend analysis.")
+                            
+                    except Exception as e:
+                        logger.error(f"Error creating trend chart: {str(e)}")
+                        st.error("Error creating trend analysis. Please try again later.")
+            
             except Exception as e:
                 logger.error(f"Error in health impact analysis: {str(e)}")
                 st.error("An error occurred while analyzing your health data. Please check the Test Improvement Recommendations section below for detailed recommendations.")
-                
+                    
     except Exception as e:
         logger.error(f"Error loading analytics: {str(e)}")
         st.error(f"Error loading analytics: {str(e)}")
