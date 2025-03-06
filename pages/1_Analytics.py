@@ -54,6 +54,47 @@ def fetch_recommendations(abnormal_tests, token):
         logger.error(f"Error getting batch recommendations: {str(e)}")
         return {}
 
+
+# Add this helper function after the existing imports and before the main code
+def process_test_value(value_str, range_str):
+    """Helper function to process test values and determine status"""
+    try:
+        if not value_str.replace('.', '').replace('-', '').isdigit():
+            return None, None, None
+            
+        value = float(value_str.split()[0])
+        
+        # First try the standard min-max range format
+        range_match = re.search(r'(\d+\.?\d*)\s*-\s*(\d+\.?\d*)', range_str)
+        
+        if range_match:
+            min_val = float(range_match.group(1))
+            max_val = float(range_match.group(2))
+            
+            if value < min_val:
+                return value, "LOW", "red"
+            elif value > max_val:
+                return value, "HIGH", "red"
+            return value, "NORMAL", "green"
+            
+        # Check for less than format (<200)
+        less_than_match = re.search(r'<(\d+\.?\d*)', range_str)
+        if less_than_match:
+            max_val = float(less_than_match.group(1))
+            return value, "HIGH" if value >= max_val else "NORMAL", "red" if value >= max_val else "green"
+            
+        # Check for greater than format (>100)
+        greater_than_match = re.search(r'>(\d+\.?\d*)', range_str)
+        if greater_than_match:
+            min_val = float(greater_than_match.group(1))
+            return value, "LOW" if value <= min_val else "NORMAL", "red" if value <= min_val else "green"
+            
+        return value, "UNKNOWN", None
+        
+    except (ValueError, AttributeError):
+        return None, None, None
+
+
 def get_batch_improvement_recommendations(abnormal_tests):
     """Get recommended actions for multiple abnormal test values using API"""
     return fetch_recommendations(abnormal_tests, st.session_state.id_token)
@@ -175,49 +216,10 @@ if 'authentication_status' in st.session_state and st.session_state.authenticati
                         for test in test_data:
                             try:
                                 value_str = str(test.get('value', '0')).split()[0]
-                                if value_str.replace('.', '').replace('-', '').isdigit():
-                                    value = float(value_str)
-                                    range_str = test.get('range', '')
-                                    
-                                    # First try the standard min-max range format
-                                    range_match = re.search(r'(\d+\.?\d*)\s*-\s*(\d+\.?\d*)', range_str)
-                                    
-                                    if range_match:
-                                        min_val = float(range_match.group(1))
-                                        max_val = float(range_match.group(2))
-                                        
-                                        status = "NORMAL"
-                                        if value < min_val:
-                                            status = "LOW"
-                                        elif value > max_val:
-                                            status = "HIGH"
-                                        else:
-                                            status = "NORMAL"
-                                    else:
-                                        # Check for less than format (<200)
-                                        less_than_match = re.search(r'<(\d+\.?\d*)', range_str)
-                                        if less_than_match:
-                                            max_val = float(less_than_match.group(1))
-                                            status = "NORMAL" if value < max_val else "HIGH"
-                                            if status == "HIGH":
-                                                high_count += 1
-                                            else:
-                                                normal_count += 1
-                                        else:
-                                            # Check for greater than format (>100)
-                                            greater_than_match = re.search(r'>(\d+\.?\d*)', range_str)
-                                            if greater_than_match:
-                                                min_val = float(greater_than_match.group(1))
-                                                status = "NORMAL" if value > min_val else "LOW"
-                                                if status == "LOW":
-                                                    low_count += 1
-                                                else:
-                                                    normal_count += 1
-                                            else:
-                                                # If no valid range format is found, mark as unknown
-                                                status = "UNKNOWN"
-                                                normal_count += 1
-                                    
+                                range_str = test.get('range', '')
+                                
+                                value, status, _ = process_test_value(value_str, range_str)
+                                if value is not None and status is not None:
                                     table_data.append({
                                         'Test Name': test.get('name', ''),
                                         'Value': f"{value} {test.get('units', '')}",
@@ -345,66 +347,34 @@ if 'authentication_status' in st.session_state and st.session_state.authenticati
                     "test_analysis": {}
                 }
                 
-                # Process test data for analysis
+                # Initialize counters before using them
                 high_count = 0
                 low_count = 0
                 normal_count = 0
                 
                 for test in test_data:
                     try:
-                        value = float(test.get('value', '0').split()[0])
+                        value_str = str(test.get('value', '0')).split()[0]
                         range_str = test.get('range', '')
                         
-                        # First try the standard min-max range format
-                        range_match = re.search(r'(\d+\.?\d*)\s*-\s*(\d+\.?\d*)', range_str)
-                        
-                        if range_match:
-                            min_val = float(range_match.group(1))
-                            max_val = float(range_match.group(2))
-                            
-                            status = "NORMAL"
-                            if value < min_val:
-                                status = "LOW"
-                                low_count += 1
-                            elif value > max_val:
-                                status = "HIGH"
+                        value, status, _ = process_test_value(value_str, range_str)
+                        if value is not None and status is not None:
+                            if status == "HIGH":
                                 high_count += 1
+                            elif status == "LOW":
+                                low_count += 1
                             else:
                                 normal_count += 1
-                        else:
-                            # Check for less than format (<200)
-                            less_than_match = re.search(r'<(\d+\.?\d*)', range_str)
-                            if less_than_match:
-                                max_val = float(less_than_match.group(1))
-                                status = "NORMAL" if value < max_val else "HIGH"
-                                if status == "HIGH":
-                                    high_count += 1
-                                else:
-                                    normal_count += 1
-                            else:
-                                # Check for greater than format (>100)
-                                greater_than_match = re.search(r'>(\d+\.?\d*)', range_str)
-                                if greater_than_match:
-                                    min_val = float(greater_than_match.group(1))
-                                    status = "NORMAL" if value > min_val else "LOW"
-                                    if status == "LOW":
-                                        low_count += 1
-                                    else:
-                                        normal_count += 1
-                                else:
-                                    # If no valid range format is found, mark as unknown
-                                    status = "UNKNOWN"
-                                    normal_count += 1
-                        
-                        fallback_analysis["test_analysis"][test.get('name', '')] = {
-                            "status": status,
-                            "analysis": f"Value is {status.lower()} compared to reference range",
-                            "recommendations": [
-                                "Consult with your healthcare provider for personalized advice",
-                                "Continue monitoring this value regularly",
-                                "Follow the recommendations in the Test Improvement section below"
-                            ]
-                        }
+                                
+                            fallback_analysis["test_analysis"][test.get('name', '')] = {
+                                "status": status,
+                                "analysis": f"Value is {status.lower()} compared to reference range",
+                                "recommendations": [
+                                    "Consult with your healthcare provider for personalized advice",
+                                    "Continue monitoring this value regularly",
+                                    "Follow the recommendations in the Test Improvement section below"
+                                ]
+                            }
                     except (ValueError, TypeError, AttributeError):
                         continue
 
