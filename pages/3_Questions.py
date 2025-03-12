@@ -11,6 +11,49 @@ logger = logging.getLogger(__name__)
 # API Configuration
 API_URL = "https://wellness-backend-390247680499.us-central1.run.app"
 
+# Place this at the very top, before ANY other code
+if 'authentication_status' not in st.session_state or not st.session_state.authentication_status:
+    st.warning("Please log in to view this page.")
+    if st.button("Go to Login", type="primary"):
+        st.switch_page("Home.py")
+    st.stop()
+
+# Then check for session expiry
+if 'session_expiry' in st.session_state and st.session_state.session_expiry and datetime.now() > st.session_state.session_expiry:
+    # Session expired, clear session state
+    st.session_state.user = None
+    st.session_state.authentication_status = None
+    st.session_state.user_info = None
+    st.session_state.login_time = None
+    st.session_state.session_expiry = None
+    st.session_state.id_token = None
+    st.error("Session expired. Please login again to continue.")
+    if st.button("Go to Login", type="primary"):
+        st.switch_page("Home.py")
+    st.stop()
+
+def check_session_expired():
+    """Check if the user session has expired"""
+    if st.session_state.authentication_status:
+        if st.session_state.session_expiry and datetime.now() > st.session_state.session_expiry:
+            # Session expired, clear session state
+            st.session_state.user = None
+            st.session_state.authentication_status = None
+            st.session_state.user_info = None
+            st.session_state.login_time = None
+            st.session_state.session_expiry = None
+            st.session_state.id_token = None
+            st.warning("Your session has expired. Please log in again.")
+            if st.button("Go to Login", type="primary"):
+                st.switch_page("Home.py")
+            st.stop()
+    elif not st.session_state.authentication_status:
+        st.warning("Please log in to access this page.")
+        if st.button("Go to Login", type="primary"):
+            st.switch_page("Home.py")
+        st.stop()
+    return False
+
 @st.cache_data(ttl=3600, show_spinner=False)  # Cache for 1 hour
 def fetch_questions(user_id, token):
     """Fetch and cache questions from API"""
@@ -59,6 +102,9 @@ st.markdown("""
         }
     </style>
     """, unsafe_allow_html=True)
+
+if check_session_expired():
+    st.stop()
 
 def get_priority_order(priority):
     """Helper function to convert priority to numeric value for sorting"""
