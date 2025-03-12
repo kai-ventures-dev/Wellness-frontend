@@ -21,6 +21,49 @@ if not firebase_admin._apps:
     })
 db = firestore.client()
 
+# Place this at the very top, before ANY other code
+if 'authentication_status' not in st.session_state or not st.session_state.authentication_status:
+    st.warning("Please log in to view this page.")
+    if st.button("Go to Login", type="primary"):
+        st.switch_page("Home.py")
+    st.stop()
+
+# Then check for session expiry
+if 'session_expiry' in st.session_state and st.session_state.session_expiry and datetime.now() > st.session_state.session_expiry:
+    # Session expired, clear session state
+    st.session_state.user = None
+    st.session_state.authentication_status = None
+    st.session_state.user_info = None
+    st.session_state.login_time = None
+    st.session_state.session_expiry = None
+    st.session_state.id_token = None
+    st.error("Session expired. Please login again to continue.")
+    if st.button("Go to Login", type="primary"):
+        st.switch_page("Home.py")
+    st.stop()
+
+def check_session_expired():
+    """Check if the user session has expired"""
+    if st.session_state.authentication_status:
+        if st.session_state.session_expiry and datetime.now() > st.session_state.session_expiry:
+            # Session expired, clear session state
+            st.session_state.user = None
+            st.session_state.authentication_status = None
+            st.session_state.user_info = None
+            st.session_state.login_time = None
+            st.session_state.session_expiry = None
+            st.session_state.id_token = None
+            st.warning("Your session has expired. Please log in again.")
+            if st.button("Go to Login", type="primary"):
+                st.switch_page("Home.py")
+            st.stop()
+    elif not st.session_state.authentication_status:
+        st.warning("Please log in to access this page.")
+        if st.button("Go to Login", type="primary"):
+            st.switch_page("Home.py")
+        st.stop()
+    return False
+
 @st.cache_data(ttl=3600, show_spinner=False)  # Cache for 1 hour
 def fetch_chat_history(user_id, token):
     """Fetch and cache chat history from API"""
@@ -42,6 +85,10 @@ def fetch_chat_history(user_id, token):
 def send_message(user_id, message, token):
     """Send message to chat API with streaming support"""
     try:
+        # Check session before making API call
+        if check_session_expired():
+            return None
+            
         headers = {
             'Authorization': f'Bearer {token}',
             'Content-Type': 'application/json'
@@ -60,9 +107,16 @@ def send_message(user_id, message, token):
             f"{API_URL}/api/chat/chat/{user_id}",
             headers=headers,
             json=payload,
-            stream=True  # Enable streaming
+            stream=True
         )
         
+        if response.status_code == 401:  # Unauthorized - token expired
+            st.session_state.authentication_status = None
+            st.warning("Your session has expired. Please log in again.")
+            if st.button("Go to Login"):
+                st.switch_page("Home.py")
+            return None
+            
         if response.status_code == 200:
             return response
         return None
@@ -94,6 +148,10 @@ if 'user' not in st.session_state or not st.session_state.user:
     st.stop()
 
 st.set_page_config(page_title="Health Assistant Chat", page_icon="💬", layout="wide")
+
+# Add this check right after your page configuration
+if check_session_expired():
+    st.stop()
 
 # Add custom CSS for sidebar logo and minimal styling
 st.markdown("""
