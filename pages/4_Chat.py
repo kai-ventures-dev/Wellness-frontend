@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 # API Configuration
 API_URL = "https://wellness-backend-390247680499.us-central1.run.app"
 
-# Initialize Firestore if not already initialized
+# Initialize Firestore if not already initializedd
 if not firebase_admin._apps:
     firebase_admin.initialize_app(options={
         'projectId': os.getenv('GOOGLE_CLOUD_PROJECT')
