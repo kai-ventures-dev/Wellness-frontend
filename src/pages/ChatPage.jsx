@@ -1259,7 +1259,7 @@ const WellnessChatPage = () => {
       />
 
       {/* Main Content Container */}
-      <div className="flex-1 flex justify-center items-start p-4 md:p-8 w-[100%] mt-2 relative">
+      <div className="flex-1 flex justify-center items-start p-2 md:p-4 w-[100%] mt-1 relative">
         {/* Sliding Sidebar */}
         {isSidebarOpen && (
           <>
@@ -1280,11 +1280,11 @@ const WellnessChatPage = () => {
         )}
 
         {/* Chat Content - Original Design */}
-        <div className={`bg-white rounded-[14px] shadow-sm mt-2 lg:mt-[40px] overflow-auto w-[98%] transition-all duration-300 ${
+        <div className={`bg-white rounded-[14px] shadow-sm mt-1 lg:mt-4 overflow-auto w-[98%] transition-all duration-300 ${
           isSidebarOpen ? 'md:ml-[260px]' : ''
         }`}>
           {/* Chat Interface */}
-          <div className="px-4 py-2 flex flex-col h-[80vh]">
+          <div className="px-3 py-1 flex flex-col h-[82vh]">
             {/* Chat Header with History Tracker and Dots Menu */}
             <ChatHeader
               trackMyHealthIcon={trackMyHealthIcon}
@@ -1310,7 +1310,7 @@ const WellnessChatPage = () => {
 
             {/* Loading indicator for history fetch */}
             {isLoadingHistory && (
-              <div className="flex justify-center my-4">
+              <div className="flex justify-center my-2">
                 <LoadingSpinner />
                 <span className="ml-2 text-gray-500">
                   Loading chat history...
@@ -1320,7 +1320,7 @@ const WellnessChatPage = () => {
 
             {!isLoadingHistory && messages.length === 0 ? (
               <>
-                <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-2">
                   {/* Welcome Section - Only shown when no messages */}
                   <WelcomeSection />
 

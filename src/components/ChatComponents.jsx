@@ -525,7 +525,7 @@ export const WelcomeSection = () => {
   const { theme } = useTheme();
   
   return (
-    <div className="text-center mb-2 flex-col items-center gap-2">
+    <div className="text-center mb-1 flex-col items-center gap-1">
       <h4 className={`font-['Roboto',sans-serif] font-normal text-[18px] leading-[30px] ${
         theme === 'dark' ? 'text-gray-200' : 'text-gray-800'
       }`}>
@@ -615,9 +615,9 @@ export const ChatHeader = ({
 
   return (
     <>
-      <div className="flex flex-col md:flex-row md:items-center mb-4">
+      <div className="flex flex-col md:flex-row md:items-center mb-2">
         {/* Track Health Journey Section */}
-        <div className="flex-1 flex justify-center md:justify-start mb-4 md:mb-0">
+        <div className="flex-1 flex justify-center md:justify-start mb-2 md:mb-0">
         <button onClick={() => setShowHealthModal(true)} style={{borderRadius: "100px"}} className="inline-flex items-center py-2 px-3 min-[375px]:px-4 bg-white rounded-full border border-gray-200 text-xs min-[375px]:text-sm">
             <img
               src={trackMyHealthIcon}
@@ -741,11 +741,11 @@ export const MessagesList = React.memo(({
   }, [theme]);
 
   return (
-    <div className="flex-1 overflow-auto mb-4 px-4">
+    <div className="flex-1 overflow-auto mb-2 px-3">
       {messages.map((message, index) => (
         <div
           key={message.id}
-          className={`mb-4 flex ${
+          className={`mb-2 flex ${
             message.isUser ? "justify-end" : "justify-start"
           }`}
         >
@@ -855,7 +855,7 @@ export const MessagesList = React.memo(({
               )}
 
               {index === messages.length - 1 && !message.isUser && (
-                <div className="mt-4 space-y-4">
+                <div className="mt-2 space-y-2">
                   {(showQuestionBoxes || message.showQuestionBoxes) && (
                     <div className={`${
                       theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
@@ -904,9 +904,9 @@ export const ChatInput = ({
 }) => (
   <div className="mt-auto">
     <div
-      className="relative bg-white border border-gray-200 rounded-[20px] px-2 w-full max-w-[1300px] h-auto min-h-[164px] mx-auto"
+      className="relative bg-white border border-gray-200 rounded-[20px] px-2 w-full max-w-[1300px] h-auto min-h-[120px] mx-auto"
     >
-      <div className="w-full h-auto min-h-[65px] px-3 mb-4 flex items-center">
+      <div className="w-full h-auto min-h-[50px] px-3 mb-2 flex items-center">
         <input
           type="text"
           className="w-full outline-none text-gray-600 text-base md:text-lg"

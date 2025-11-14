@@ -86,24 +86,236 @@ const Sidebar = ({ isMobile }) => {
           Documents
         </NavLink>
 
-        {/* <NavLink
-          to="/"
+        {/* Activity Tracking Section */}
+        <div className={`mt-4 px-3 ${theme === "dark" ? "text-light" : "text-muted"}`}>
+          <small><strong>Activity Tracking</strong></small>
+        </div>
+        <NavLink
+          to="/activity-tracking"
           className={({ isActive }) =>
-            `text-decoration-none py-2 px-3 mt-4 ${
+            `text-decoration-none py-2 px-3 mt-2 block ${
               isActive
                 ? "text-white rounded-pill mx-2"
                 : theme === "dark"
                 ? "text-light"
                 : "text-dark"
-            }`
+            } ${isMobile ? 'text-sm' : 'text-base'}`
           }
           style={({ isActive }) =>
             isActive ? { backgroundColor: customColor } : {}
           }
         >
-          <i className="bi bi-heart-pulse me-2"></i>
-          My Health Journey
-        </NavLink> */}
+          <i className="bi bi-activity me-2"></i>
+          Track Activities
+        </NavLink>
+        <NavLink
+          to="/activity-health-correlation"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-graph-up me-2"></i>
+          Health Correlation
+        </NavLink>
+        <NavLink
+          to="/health-impact"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-bar-chart me-2"></i>
+          Impact Visualization
+        </NavLink>
+        <NavLink
+          to="/activity-coaching"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-person-check me-2"></i>
+          Activity Coaching
+        </NavLink>
+        <NavLink
+          to="/predictive-coaching"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-calculator me-2"></i>
+          Predictive Coaching
+        </NavLink>
+        <NavLink
+          to="/activity-integration"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-link-45deg me-2"></i>
+          Device Integration
+        </NavLink>
+        <NavLink
+          to="/activity-dashboard"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-grid me-2"></i>
+          Activity Dashboard
+        </NavLink>
+
+        {/* Health & Nutrition Section */}
+        <div className={`mt-4 px-3 ${theme === "dark" ? "text-light" : "text-muted"}`}>
+          <small><strong>Health & Nutrition</strong></small>
+        </div>
+        <NavLink
+          to="/nutrition"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-egg-fried me-2"></i>
+          Nutrition
+        </NavLink>
+        <NavLink
+          to="/risk-modeling"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-shield-exclamation me-2"></i>
+          Risk Modeling
+        </NavLink>
+        <NavLink
+          to="/clinical-support"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-clipboard-pulse me-2"></i>
+          Clinical Support
+        </NavLink>
+
+        {/* Analytics Section */}
+        <div className={`mt-4 px-3 ${theme === "dark" ? "text-light" : "text-muted"}`}>
+          <small><strong>Analytics</strong></small>
+        </div>
+        <NavLink
+          to="/analytics"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-graph-up-arrow me-2"></i>
+          Advanced Analytics
+        </NavLink>
+        <NavLink
+          to="/health-insights"
+          className={({ isActive }) =>
+            `text-decoration-none py-2 px-3 mt-2 block ${
+              isActive
+                ? "text-white rounded-pill mx-2"
+                : theme === "dark"
+                ? "text-light"
+                : "text-dark"
+            } ${isMobile ? 'text-sm' : 'text-base'}`
+          }
+          style={({ isActive }) =>
+            isActive ? { backgroundColor: customColor } : {}
+          }
+        >
+          <i className="bi bi-journal-text me-2"></i>
+          Health Insights
+        </NavLink>
 
         {/* Account Settings - Only show when authenticated */}
         {isAuthenticated && (

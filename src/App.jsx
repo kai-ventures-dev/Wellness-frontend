@@ -19,6 +19,18 @@ import AccountSetting from "./pages/signin/AccountSetting";
 import MyHealthJourney from "./pages/signin/MyHealthJourney";
 import { SidebarProvider } from './context/SidebarContext';
 import DocumentFile from "./pages/signin/DocumentFile";
+import ActivityTracking from "./pages/ActivityTracking";
+import ActivityHealthCorrelation from "./pages/ActivityHealthCorrelation";
+import HealthImpactVisualization from "./pages/HealthImpactVisualization";
+import ActivityCoaching from "./pages/ActivityCoaching";
+import PredictiveHealthCoaching from "./pages/PredictiveHealthCoaching";
+import ActivityIntegration from "./pages/ActivityIntegration";
+import MultiSourceActivityDashboard from "./pages/MultiSourceActivityDashboard";
+import PersonalizedNutrition from "./pages/PersonalizedNutrition";
+import AdvancedRiskModeling from "./pages/AdvancedRiskModeling";
+import ClinicalDecisionSupport from "./pages/ClinicalDecisionSupport";
+import AdvancedAnalytics from "./pages/AdvancedAnalytics";
+import NaturalLanguageHealthInsights from "./pages/NaturalLanguageHealthInsights";
 
 
 function App() {
@@ -45,6 +57,18 @@ function App() {
               <Route path="/accountsettings" element={<AccountSetting />} />
               <Route path="/myhealthjourney" element={<MyHealthJourney />} />
               <Route path="/document" element={<DocumentFile />} />
+              <Route path="/activity-tracking" element={<ActivityTracking />} />
+              <Route path="/activity-health-correlation" element={<ActivityHealthCorrelation />} />
+              <Route path="/health-impact" element={<HealthImpactVisualization />} />
+              <Route path="/activity-coaching" element={<ActivityCoaching />} />
+              <Route path="/predictive-coaching" element={<PredictiveHealthCoaching />} />
+              <Route path="/activity-integration" element={<ActivityIntegration />} />
+              <Route path="/activity-dashboard" element={<MultiSourceActivityDashboard />} />
+              <Route path="/nutrition" element={<PersonalizedNutrition />} />
+              <Route path="/risk-modeling" element={<AdvancedRiskModeling />} />
+              <Route path="/clinical-support" element={<ClinicalDecisionSupport />} />
+              <Route path="/analytics" element={<AdvancedAnalytics />} />
+              <Route path="/health-insights" element={<NaturalLanguageHealthInsights />} />
 
 
 

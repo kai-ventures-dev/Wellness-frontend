@@ -1,66 +1,33 @@
 @import "tailwindcss";
 
-/* Add these styles to your App.css or create a separate DarkMode.css file */
+/* Tailwind CSS v4 configuration */
+@theme {
+  --color-primary: #00B9ED;
+  --color-primary-dark: #00a0d3;
+  
+  /* Dark mode colors */
+  --color-dark-bg: #000000;
+  --color-dark-surface: #202123;
+  --color-dark-surface-secondary: #343a40;
+  --color-dark-text: #e0e0e0;
+  --color-dark-border: #495057;
+}
+
+/* Base styles */
+body {
+  @apply bg-gray-50 text-gray-900;
+}
 
 body.dark-theme {
-  background-color: #000000;
-  color: #e0e0e0;
+  @apply bg-black text-gray-200;
 }
 
-/* Override Bootstrap styles for dark mode */
-.dark-theme .bg-white {
-  background-color: #202123 !important; /* Change from #212529 to #202123 */
+/* Dark mode overrides using Tailwind */
+.dark-theme {
+  color-scheme: dark;
 }
 
-.dark-theme .bg-light {
-  background-color: #000000 !important; /* Change from #2c3034 to black */
-}
-
-.dark-theme .text-dark {
-  color: #e0e0e0 !important;
-}
-
-.dark-theme .border-bottom,
-.dark-theme .border-end,
-.dark-theme .border {
-  border-color: #495057 !important;
-}
-
-.dark-theme .table-dark {
-  background-color: #212529;
-  color: #e0e0e0;
-}
-
-.dark-theme .table-dark td,
-.dark-theme .table-dark th {
-  border-color: #495057;
-}
-
-/* Specific component overrides */
-.dark-theme .documents-section .table {
-  color: #e0e0e0;
-}
-
-.dark-theme .btn-outline-secondary {
-  color: #adb5bd;
-  border-color: #495057;
-}
-
-/* Make sure links are visible in dark mode */
-.dark-theme a:not(.btn):not(.nav-link) {
-  color: #00B9ED;
-}
-
-/* Input styling for dark mode */
-.dark-theme input,
-.dark-theme select,
-.dark-theme textarea {
-  background-color: #343a40;
-  border-color: #495057;
-  color: #e0e0e0;
-}
-
-/* Custom scrollbar for dark mode */
+/* Custom scrollbar styles */
 .dark-theme::-webkit-scrollbar {
   width: 10px;
 }
@@ -78,17 +45,17 @@ body.dark-theme {
   background: #6c757d;
 }
 
-/* Hide scrollbar but keep functionality */
+/* Hide scrollbar utility */
 .scrollbar-hide {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;     /* Firefox */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .scrollbar-hide::-webkit-scrollbar {
-  display: none;  /* Chrome, Safari and Opera */
+  display: none;
 }
 
-/* Smooth scrolling for better experience */
+/* Smooth scrolling */
 .snap-x {
   scroll-behavior: smooth;
 }
