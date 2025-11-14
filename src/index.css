@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* Add these styles to your App.css or create a separate DarkMode.css file */
+
+body.dark-theme {
+  background-color: #000000;
+  color: #e0e0e0;
+}
+
+/* Override Bootstrap styles for dark mode */
+.dark-theme .bg-white {
+  background-color: #202123 !important; /* Change from #212529 to #202123 */
+}
+
+.dark-theme .bg-light {
+  background-color: #000000 !important; /* Change from #2c3034 to black */
+}
+
+.dark-theme .text-dark {
+  color: #e0e0e0 !important;
+}
+
+.dark-theme .border-bottom,
+.dark-theme .border-end,
+.dark-theme .border {
+  border-color: #495057 !important;
+}
+
+.dark-theme .table-dark {
+  background-color: #212529;
+  color: #e0e0e0;
+}
+
+.dark-theme .table-dark td,
+.dark-theme .table-dark th {
+  border-color: #495057;
+}
+
+/* Specific component overrides */
+.dark-theme .documents-section .table {
+  color: #e0e0e0;
+}
+
+.dark-theme .btn-outline-secondary {
+  color: #adb5bd;
+  border-color: #495057;
+}
+
+/* Make sure links are visible in dark mode */
+.dark-theme a:not(.btn):not(.nav-link) {
+  color: #00B9ED;
+}
+
+/* Input styling for dark mode */
+.dark-theme input,
+.dark-theme select,
+.dark-theme textarea {
+  background-color: #343a40;
+  border-color: #495057;
+  color: #e0e0e0;
+}
+
+/* Custom scrollbar for dark mode */
+.dark-theme::-webkit-scrollbar {
+  width: 10px;
+}
+
+.dark-theme::-webkit-scrollbar-track {
+  background: #212529;
+}
+
+.dark-theme::-webkit-scrollbar-thumb {
+  background: #495057;
+  border-radius: 5px;
+}
+
+.dark-theme::-webkit-scrollbar-thumb:hover {
+  background: #6c757d;
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* Smooth scrolling for better experience */
+.snap-x {
+  scroll-behavior: smooth;
+}
