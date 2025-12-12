@@ -1,7 +1,7 @@
 // apiConfig.js - Configuration for API endpoints
 
-// Update this with your actual backend API URL
-const API_BASE_URL = 'https://wellness-backend-390247680499.us-central1.run.app';
+// API base URL from environment variable, with fallback to default
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080';
 
 // For guest routes, use this prefix
 const GUEST_API_PREFIX = '/api/guest';
